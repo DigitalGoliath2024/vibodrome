@@ -3,6 +3,114 @@ import { catalog } from '../worker/index.js';
 
 export const additions = [
   {
+    "id": "the-last-elevator",
+    "title": "The Last Elevator",
+    "category": "Horror",
+    "genres": [
+      "Survival",
+      "Adventure"
+    ],
+    "url": "https://tesaguridesu.com/games/fiftieth-floor/?lang=en",
+    "creator": "Hirako",
+    "description": "Descend from the fiftieth floor, bring human survivors aboard, and shut the elevator doors before monsters reach you. A short, tense horror game with a single control.",
+    "imageUrl": "https://tesaguridesu.com/assets/images/game-guides/fiftieth-floor-en.webp",
+    "tool": "AI-assisted Unity development",
+    "recognition": "Vibodrome featured pick · Released December 13, 2026",
+    "sourceUrl": "https://tesaguridesu.com/guide/en/fiftieth-floor",
+    "editorial": true,
+    "approved": true,
+    "featured": true,
+    "icon": "✳",
+    "color": "#e79c45"
+  },
+  {
+    "id": "streamer-brawl",
+    "title": "Streamer Brawl",
+    "category": "Action",
+    "genres": [
+      "Platformer",
+      "Arcade"
+    ],
+    "url": "https://www.spawn.co/@hitbox/streamer-brawl",
+    "creator": "hitbox",
+    "description": "Choose a fighter inspired by an online streamer and battle on platforms in a fast-paced multiplayer arena. Challenge friends, play solo, or enter online matches.",
+    "imageUrl": "https://www.spawn.co/_next/image?q=75&url=https%3A%2F%2Fspawnfile.io%2Fdev%2Fcharacter-assets%2F1797118781317-box-art-1627a538-1c68-4ec7-ac21-acb418735870-boxed-1797118781317-x1536.webp%3Fv%3D2&w=3840",
+    "tool": "Savi on Spawn",
+    "recognition": "Vibodrome featured pick · Released December 16, 2026",
+    "sourceUrl": "https://www.spawn.co/@hitbox/streamer-brawl",
+    "editorial": true,
+    "approved": true,
+    "featured": true,
+    "icon": "✳",
+    "color": "#e79c45"
+  },
+  {
+    "id": "koharu-village",
+    "title": "Koharu Village",
+    "category": "Cozy & Relaxing",
+    "genres": [
+      "Adventure",
+      "Simulation"
+    ],
+    "url": "https://playkoharu.online/",
+    "creator": "Paarangat",
+    "description": "Explore a peaceful Japanese village at your own pace, stroll beside the river, meet villagers and discover quiet places to rest. A free 3D browser experience.",
+    "imageUrl": "https://playkoharu.online/river.webp",
+    "tool": "GPT-6.3 Astra",
+    "recognition": "Vibodrome featured pick · December 2026",
+    "sourceUrl": "https://playkoharu.online/",
+    "editorial": true,
+    "approved": true,
+    "featured": true,
+    "icon": "✳",
+    "color": "#e79c45"
+  },
+  {
+    "id": "shuto-edenfall",
+    "title": "SHUTO / EDENFALL",
+    "category": "Racing",
+    "genres": [
+      "Simulation"
+    ],
+    "url": "https://shuto-edenfall.tokengremlin.chatgpt.site/",
+    "creator": "Token Gremlin",
+    "description": "Drive through a rain-soaked futuristic city, drift around corners, explore neon streets and start racing events beneath enormous robotic dragons. Desktop recommended.",
+    "imageUrl": "https://aigame.news/covers/shuto-edenfall.jpg",
+    "tool": "GPT-6.3 Astra, Three.js and Blender",
+    "recognition": "Vibodrome featured pick · Released December 13, 2026",
+    "sourceUrl": "https://x.com/TokenGremlin/status/2132062028676112460",
+    "imageCredit": "Creator gameplay video, as archived by AI Game News",
+    "imageSourceUrl": "https://aigame.news/en/games/shuto-edenfall",
+    "editorial": true,
+    "approved": true,
+    "featured": true,
+    "icon": "✳",
+    "color": "#e79c45"
+  },
+  {
+    "id": "duskward-cinder-warden",
+    "title": "Duskward: Cinder Warden",
+    "category": "Action",
+    "genres": [
+      "Arcade",
+      "Adventure"
+    ],
+    "url": "https://duskward-3js.vercel.app/",
+    "creator": "Mohammed Ashraf",
+    "description": "Face a towering armored boss in a dark fantasy arena, switch between weapons and chain evasive moves, counters and powerful finishing attacks in a 3D combat encounter.",
+    "imageUrl": "https://cdn.vibegamer.io/submissions/9a6457c1-1eec-4d8e-ad08-a728cd83a290-duskward-shot-1.webp",
+    "tool": "GPT-6.3 Astra and Three.js",
+    "recognition": "Vibodrome featured pick · Released December 11, 2026",
+    "sourceUrl": "https://x.com/MohammedAshraf/status/2131510340601233874",
+    "imageCredit": "Gameplay screenshot listed by VibeGamer",
+    "imageSourceUrl": "https://vibegamer.io/game/duskward",
+    "editorial": true,
+    "approved": true,
+    "featured": true,
+    "icon": "✳",
+    "color": "#e79c45"
+  },
+  {
     "id": "aftershock",
     "title": "Aftershock",
     "category": "Action",
@@ -185,9 +293,6 @@ export const additions = [
   }
 ];
 
-for (const game of additions) {
-  if (!catalog.some(existing => existing.id === game.id)) {
-    if (game.featured) catalog.unshift(game);
-    else catalog.push(game);
-  }
-}
+const newGames = additions.filter(game => !catalog.some(existing => existing.id === game.id));
+catalog.unshift(...newGames.filter(game => game.featured));
+catalog.push(...newGames.filter(game => !game.featured));

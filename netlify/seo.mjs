@@ -1,7 +1,7 @@
 import { aboutPage, aboutTitle, aboutDescription, editorialStyles } from './about.mjs';
 import { categories, categorySlug, categoryForPath, genresFor, extraCategories } from './categories.mjs';
 import { categoryLinks, categoryUI } from './category-ui.mjs';
-import './catalog-additions.mjs';
+import { additions } from './catalog-additions.mjs';
 import { visualTheme } from './visual-theme.mjs';
 import { gamePage, gamePageCss, card } from './game-pages.mjs';
 import assets from './seo-assets.mjs';
@@ -29,7 +29,16 @@ export async function enrich(response,request,store){
  if(path==='/robots.txt')return new Response('User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\n\nSitemap: '+origin+'/sitemap.xml\n',{headers:{'Content-Type':'text/plain;charset=utf-8'}});
  if(!(headers.get('content-type')||'').includes('text/html')){if(path==='/sitemap.xml'){let xml=(await response.text()).replaceAll(u.origin,origin).replace(/<url><loc>[^<]*\/submit<\/loc><\/url>/g,'');for(const name of categories){const loc=origin+'/genres/'+categorySlug(name);if(!xml.includes('<loc>'+loc+'</loc>'))xml=xml.replace('</urlset>','<url><loc>'+loc+'</loc></url></urlset>')}return new Response(xml.replace('</urlset>','<url><loc>'+origin+'/games</loc></url><url><loc>'+origin+'/guides/vibe-coded-games</loc></url></urlset>'),{headers:{'Content-Type':'application/xml;charset=utf-8'}})}return response;}
  let text=await response.text();let games=[...catalog];const {blobs}=await store.list({prefix:'submissions/'});for(const b of blobs){const val=await store.get(b.key,{type:'json'});if(val?.status==='approved')games.push(val)}
- if(path==='/')text=text.replace('30 games to explore.',games.length+' games to explore.').replace('A home for independent play','Independent vibe-coded &amp; AI-coded games');
+ if(path==='/'){
+  const featuredCount=Math.min(games.length,10+additions.filter(g=>g.featured).length);
+  text=text.replace('10 featured picks. 30 games to explore.',featuredCount+' featured picks. '+games.length+' games to explore.').replace('A home for independent play','Independent vibe-coded &amp; AI-coded games');
+  let gridIndex=0;
+  text=text.replace(/<div class="grid">(?:<article class="card"[\s\S]*?<\/article>)+<\/div>/g,grid=>{
+   const index=gridIndex++;
+   if(index>1)return grid;
+   return '<div class="grid">'+(index===0?games.slice(0,featuredCount):games.slice(featuredCount)).map(card).join('')+'</div>';
+  });
+ }
  if(path==='/about')text=text.replace(/<main>[\s\S]*?<\/main>/,()=>'<main>'+aboutPage()+'</main>');
  const game=games.find(g=>path==='/games/'+g.id),genre=categoryForPath(path),creator=games.map(g=>g.creator).find(c=>path==='/developers/'+slug(c));
  if(genre){const matching=games.filter(g=>genresFor(g).includes(genre));text=text.replace(/<main>[\s\S]*?<\/main>/,()=>'<main><section class="page" style="max-width:none"><a class="back" href="/games">← All games</a><h1>'+esc(genre)+' games</h1><p>'+matching.length+' games · Games can appear in more than one category.</p><p>'+esc(genres[genre])+'</p><div class="filters">'+categoryLinks(games,genre)+'</div></section><div class="grid">'+matching.map(card).join('')+'</div></main>');}
