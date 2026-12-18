@@ -3,6 +3,65 @@ import { catalog } from '../worker/index.js';
 
 export const additions = [
   {
+    "id": "beacon-bounties",
+    "title": "Beacon Bounties",
+    "category": "Action",
+    "genres": [
+      "Arcade",
+      "Physics"
+    ],
+    "url": "https://r0b0t0s.itch.io/beacon-bounties",
+    "creator": "r0b0t0s",
+    "description": "Take emergency contracts aboard damaged spacecraft, propel yourself through zero gravity with swipes, reach the objective and escape before time runs out. Made for mobile browsers.",
+    "imageUrl": "https://img.itch.zone/aW1nLzMzMTA0MjUzLnBuZw%3D%3D/original/BLmBPJ.png",
+    "tool": "Godot; AI use not publicly confirmed",
+    "recognition": "Community pick",
+    "editorial": true,
+    "approved": true,
+    "featured": true,
+    "icon": "✳",
+    "color": "#e79c45",
+    "sourceUrl": "https://r0b0t0s.itch.io/beacon-bounties"
+  },
+  {
+    "id": "lint",
+    "title": "LINT",
+    "category": "Horror",
+    "genres": [
+      "Puzzle",
+      "Platformer"
+    ],
+    "url": "https://lintlife.netlify.app/",
+    "creator": "Flying Vee Studios",
+    "description": "You're a living ball of lint in a house being cleaned. Roll through six atmospheric levels from beneath the sofa to the attic, solve puzzles and survive with just two controls.",
+    "imageUrl": "https://lintlife.netlify.app/og-image.jpg",
+    "tool": "AI-assisted development",
+    "approved": true,
+    "featured": true,
+    "icon": "✳",
+    "color": "#b59f88",
+    "sourceUrl": "https://lintlife.netlify.app/"
+  },
+  {
+    "id": "shoot-down-santa",
+    "title": "Shoot Down Santa",
+    "category": "Action",
+    "genres": [
+      "Arcade",
+      "Shooters"
+    ],
+    "url": "https://shootsantadown.netlify.app/",
+    "creator": "Flying Vee Studios",
+    "description": "Aim a flak cannon at Santa's flying sleigh in this absurd holiday arcade shooter. Dodge his retaliatory present bombs and other festive hazards as the fight heats up.",
+    "imageUrl": "https://shootsantadown.netlify.app/og-image.jpg",
+    "tool": "AI-assisted development",
+    "approved": true,
+    "featured": true,
+    "icon": "✳",
+    "color": "#c54848",
+    "sourceUrl": "https://shootsantadown.netlify.app/"
+  },
+  {
     "id": "the-last-elevator",
     "title": "The Last Elevator",
     "category": "Horror",
@@ -293,6 +352,21 @@ export const additions = [
   }
 ];
 
+// Preserve previous featured slots and editorial order, but distribute the
+// studio's own titles among independent creators in both homepage groups.
+function spaceStudioGames(games) {
+  const studio = games.filter(game => game.creator === 'Flying Vee Studios');
+  const independent = games.filter(game => game.creator !== 'Flying Vee Studios');
+  if (!studio.length || !independent.length) return games;
+  const gaps = new Map();
+  studio.forEach((game,index) => {
+    const gap = Math.floor((index+1)*(independent.length+1)/(studio.length+1));
+    if (!gaps.has(gap)) gaps.set(gap,[]);
+    gaps.get(gap).push(game);
+  });
+  return [...(gaps.get(0)||[]),...independent.flatMap((game,index)=>[game,...(gaps.get(index+1)||[])])];
+}
 const newGames = additions.filter(game => !catalog.some(existing => existing.id === game.id));
-catalog.unshift(...newGames.filter(game => game.featured));
-catalog.push(...newGames.filter(game => !game.featured));
+const featured = [...newGames.filter(game => game.featured), ...catalog.slice(0,10)];
+const more = [...catalog.slice(10), ...newGames.filter(game => !game.featured)];
+catalog.splice(0,catalog.length,...spaceStudioGames(featured),...spaceStudioGames(more));

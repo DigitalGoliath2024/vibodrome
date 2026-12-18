@@ -4,8 +4,8 @@ A curated directory of AI-built and AI-assisted browser games. Brand: **Vībodro
 
 ## Current features
 
-- 46 catalog games, including 9 Flying Vee Studios games and 37 editorial picks.
-- 16 featured homepage slots, search, 14 genre filters, game pages and developer profiles. Games can appear in multiple categories; editorial genre mappings live in `netlify/categories.mjs`.
+- 49 catalog games, including 11 Flying Vee Studios games and 38 independent picks.
+- 19 featured homepage slots, search, 14 genre filters, game pages and developer profiles. Games can appear in multiple categories; editorial genre mappings live in `netlify/categories.mjs`.
 - Game submissions with contact email, play URL, cover-image URL, and permission confirmation.
 - Persistent R2 submission queue and approval/rejection controls.
 - Server-rendered HTML, unique metadata, canonical URLs, structured data, robots.txt and sitemap.xml.

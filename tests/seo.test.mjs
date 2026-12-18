@@ -16,7 +16,7 @@ test('game, studio and editorial directory schema are appropriate',async()=>{
  let nodes=graph(await (await fetchPage('/games/melon-poppers')).text());assert.ok(nodes.some(x=>x['@type']==='VideoGame'&&x.image&&x.author));
  nodes=graph(await (await fetchPage('/developers/flying-vee-studios')).text());assert.ok(nodes.some(x=>x['@type']==='ProfilePage'));
  nodes=graph(await (await fetchPage('/developers/jason')).text());assert.ok(!nodes.some(x=>x['@type']==='ProfilePage'));
- nodes=graph(await (await fetchPage('/')).text());assert.equal(nodes.find(x=>x['@type']==='ItemList').numberOfItems,46);
+ nodes=graph(await (await fetchPage('/')).text());assert.equal(nodes.find(x=>x['@type']==='ItemList').numberOfItems,49);
  nodes=graph(await (await fetchPage('/guides/vibe-coded-games')).text());assert.ok(nodes.some(x=>x['@type']==='Article'&&x.headline&&x.image&&x.author&&x.datePublished));
 });
 test('redirects, crawl controls, private paths and image assets',async()=>{
@@ -28,7 +28,7 @@ test('redirects, crawl controls, private paths and image assets',async()=>{
 });
 test('new editorial games have discoverable pages, artwork, creator credits and original play links',async()=>{
  const { additions }=await import('../netlify/catalog-additions.mjs');
- assert.equal(additions.length,16);
+ assert.equal(additions.length,19);
  const directory=await(await fetchPage('/games')).text();
  const sitemap=await(await fetchPage('/sitemap.xml')).text();
  for(const game of additions){
@@ -42,7 +42,7 @@ test('new editorial games have discoverable pages, artwork, creator credits and 
   const schema=graph(html).find(node=>node['@type']==='VideoGame');
   assert.equal(schema.url,game.url);assert.ok(schema.image&&schema.author);
  }
- const home=await(await fetchPage('/')).text();assert.ok(home.includes('46 games to explore.'));assert.ok(!home.includes('30 games to explore.'));
+ const home=await(await fetchPage('/')).text();assert.ok(home.includes('49 games to explore.'));assert.ok(!home.includes('30 games to explore.'));
 });
 test('categories share multi-genre membership across pages, filters and schema',async()=>{
  const {categories,categorySlug,genresFor}=await import('../netlify/categories.mjs');
@@ -103,14 +103,20 @@ test('Aftershock remains among featured homepage picks and links to its official
  assert.deepEqual(graph(page).find(n=>n['@type']==='VideoGame').genre,['Action','Adventure','Physics']);
 });
 
-test('five new games get new featured slots without removing original picks',async()=>{
+test('new slots preserve all previous picks and space Flying Vee games among other creators',async()=>{
  const home=await(await fetchPage('/')).text();
- const expected=["the-last-elevator","streamer-brawl","koharu-village","shuto-edenfall","duskward-cinder-warden","aftershock"];
+ const {catalog}=await import('../worker/index.js');
+ const previous=['the-last-elevator','streamer-brawl','koharu-village','shuto-edenfall','duskward-cinder-warden','aftershock','vibesail','melon-poppers','galaxy-eater','tiny-skies','full-send'];
+ const newest=['beacon-bounties','lint','shoot-down-santa'];
  const hero=[...home.matchAll(/<a class="spotlight hero-slide" href="\/games\/([^"]+)"/g)].map(m=>m[1]);
- assert.deepEqual(hero.slice(0,6),expected);assert.equal(hero.length,11);
+ assert.equal(hero.length,14);assert.deepEqual(new Set(hero),new Set([...previous,...newest]));
  const section=home.match(/<section id="games">([\s\S]*?)<\/section>/)[1];
  const featured=[...section.matchAll(/<article class="card"[^>]*>\s*<a href="\/games\/([^"]+)"/g)].map(m=>m[1]);
- assert.equal(featured.length,16);assert.deepEqual(featured.slice(0,6),expected);
- assert.equal(new Set(featured).size,featured.length);
- assert.match(home,/16 featured picks\. 46 games to explore\./);
+ assert.equal(featured.length,19);
+ for(const id of [...newest,...previous.slice(0,6),'the-mind-reading-robot','melon-poppers','the-dropper','the-sizing-game','boulder-blitz-rolling-rampage','flight-simulator-2025','capybara-food-delivery','fantos-mega-mart','tiny-siege','six-midnight-shifts'])assert.ok(featured.includes(id),id);
+ assert.equal(new Set(catalog.map(g=>g.id)).size,49);
+ const owned=id=>catalog.find(g=>g.id===id)?.creator==='Flying Vee Studios';
+ for(const list of [hero,catalog.map(g=>g.id)])for(let i=1;i<list.length;i++)assert.ok(!(owned(list[i-1])&&owned(list[i])),list[i-1]+' and '+list[i]+' adjacent');
+ assert.equal(catalog.find(g=>g.id==='beacon-bounties').creator,'r0b0t0s');
+ assert.match(home,/19 featured picks\. 49 games to explore\./);
 });
