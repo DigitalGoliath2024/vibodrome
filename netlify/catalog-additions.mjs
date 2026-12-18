@@ -3,6 +3,83 @@ import { catalog } from '../worker/index.js';
 
 export const additions = [
   {
+    "id": "papercut-io",
+    "title": "Papercut.io",
+    "category": "Arcade",
+    "genres": [
+      "Action",
+      "Strategy"
+    ],
+    "creator": "blackwidowink",
+    "description": "Claim territory in a fast 3D arena by steering your block around loops while avoiding opponents' trails.",
+    "url": "https://www.astrocade.com/games/papercut-io/01KTPEAC926G5Q2A3HMXAFW7WN",
+    "imageUrl": "https://d16qq0o35va7kz.cloudfront.net/images/Google_116089529532852572437/1793815362782_01M6KVMF6Y1R58K1SMYBNSXP1M.png",
+    "popularity": {
+      "plays": 13647034,
+      "label": "13.6M",
+      "asOf": "2026-12-18",
+      "source": "https://arcadar.com/game/01KTPEAC926G5Q2A3HMXAFW7WN-papercut-io"
+    },
+    "tool": "Astrocade",
+    "recognition": "Astrocade top three by lifetime plays · December 2026 snapshot",
+    "editorial": true,
+    "approved": true,
+    "icon": "✳",
+    "color": "#e79c45",
+    "sourceUrl": "https://www.astrocade.com/games/papercut-io/01KTPEAC926G5Q2A3HMXAFW7WN"
+  },
+  {
+    "id": "smash-the-dummy",
+    "title": "Smash the Dummy",
+    "category": "Physics",
+    "genres": [
+      "Arcade",
+      "Simulation"
+    ],
+    "creator": "zhenhua.qi",
+    "description": "Drag, drop and fling a ragdoll in a 3D physics playground built around playful destruction and experimenting with movement.",
+    "url": "https://www.astrocade.com/games/smash-the-dummy/01KN6Y14MCRCQR9M11GM1BETNF",
+    "imageUrl": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/thumbnail_e9fb15a8-6b2d-4a9a-bdf2-715586c46e67.webp",
+    "popularity": {
+      "plays": 12680163,
+      "label": "12.7M",
+      "asOf": "2026-12-18",
+      "source": "https://arcadar.com/game/01KN6Y14MCRCQR9M11GM1BETNF-smash-the-dummy"
+    },
+    "tool": "Astrocade",
+    "recognition": "Astrocade top three by lifetime plays · December 2026 snapshot",
+    "editorial": true,
+    "approved": true,
+    "icon": "✳",
+    "color": "#e79c45",
+    "sourceUrl": "https://www.astrocade.com/games/smash-the-dummy/01KN6Y14MCRCQR9M11GM1BETNF"
+  },
+  {
+    "id": "astroman",
+    "title": "Astroman",
+    "category": "Action",
+    "genres": [
+      "Arcade"
+    ],
+    "creator": "Djam",
+    "description": "A community-remixed game created with Astrocade by Djam, and one of the platform's most-played free browser games.",
+    "url": "https://www.astrocade.com/games/astroman/01KAGEYQKN10YFQNN0GTGXK0RR",
+    "imageUrl": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/be43ca6c-1962-43ce-992a-f0d10c8e27e4.webp",
+    "popularity": {
+      "plays": 10071721,
+      "label": "10.1M",
+      "asOf": "2026-12-18",
+      "source": "https://arcadar.com/game/01KAGEYQKN10YFQNN0GTGXK0RR-astroman"
+    },
+    "tool": "Astrocade",
+    "recognition": "Astrocade top three by lifetime plays · December 2026 snapshot",
+    "editorial": true,
+    "approved": true,
+    "icon": "✳",
+    "color": "#e79c45",
+    "sourceUrl": "https://www.astrocade.com/games/astroman/01KAGEYQKN10YFQNN0GTGXK0RR"
+  },
+  {
     "id": "beacon-bounties",
     "title": "Beacon Bounties",
     "category": "Action",

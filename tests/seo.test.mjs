@@ -16,7 +16,7 @@ test('game, studio and editorial directory schema are appropriate',async()=>{
  let nodes=graph(await (await fetchPage('/games/melon-poppers')).text());assert.ok(nodes.some(x=>x['@type']==='VideoGame'&&x.image&&x.author));
  nodes=graph(await (await fetchPage('/developers/flying-vee-studios')).text());assert.ok(nodes.some(x=>x['@type']==='ProfilePage'));
  nodes=graph(await (await fetchPage('/developers/jason')).text());assert.ok(!nodes.some(x=>x['@type']==='ProfilePage'));
- nodes=graph(await (await fetchPage('/')).text());assert.equal(nodes.find(x=>x['@type']==='ItemList').numberOfItems,49);
+ nodes=graph(await (await fetchPage('/')).text());assert.equal(nodes.find(x=>x['@type']==='ItemList').numberOfItems,52);
  nodes=graph(await (await fetchPage('/guides/vibe-coded-games')).text());assert.ok(nodes.some(x=>x['@type']==='Article'&&x.headline&&x.image&&x.author&&x.datePublished));
 });
 test('redirects, crawl controls, private paths and image assets',async()=>{
@@ -28,7 +28,7 @@ test('redirects, crawl controls, private paths and image assets',async()=>{
 });
 test('new editorial games have discoverable pages, artwork, creator credits and original play links',async()=>{
  const { additions }=await import('../netlify/catalog-additions.mjs');
- assert.equal(additions.length,19);
+ assert.equal(additions.length,22);
  const directory=await(await fetchPage('/games')).text();
  const sitemap=await(await fetchPage('/sitemap.xml')).text();
  for(const game of additions){
@@ -42,7 +42,7 @@ test('new editorial games have discoverable pages, artwork, creator credits and 
   const schema=graph(html).find(node=>node['@type']==='VideoGame');
   assert.equal(schema.url,game.url);assert.ok(schema.image&&schema.author);
  }
- const home=await(await fetchPage('/')).text();assert.ok(home.includes('49 games to explore.'));assert.ok(!home.includes('30 games to explore.'));
+ const home=await(await fetchPage('/')).text();assert.ok(home.includes('52 games to explore.'));assert.ok(!home.includes('30 games to explore.'));
 });
 test('categories share multi-genre membership across pages, filters and schema',async()=>{
  const {categories,categorySlug,genresFor}=await import('../netlify/categories.mjs');
@@ -114,9 +114,24 @@ test('new slots preserve all previous picks and space Flying Vee games among oth
  const featured=[...section.matchAll(/<article class="card"[^>]*>\s*<a href="\/games\/([^"]+)"/g)].map(m=>m[1]);
  assert.equal(featured.length,19);
  for(const id of [...newest,...previous.slice(0,6),'the-mind-reading-robot','melon-poppers','the-dropper','the-sizing-game','boulder-blitz-rolling-rampage','flight-simulator-2025','capybara-food-delivery','fantos-mega-mart','tiny-siege','six-midnight-shifts'])assert.ok(featured.includes(id),id);
- assert.equal(new Set(catalog.map(g=>g.id)).size,49);
+ assert.equal(new Set(catalog.map(g=>g.id)).size,52);
  const owned=id=>catalog.find(g=>g.id===id)?.creator==='Flying Vee Studios';
  for(const list of [hero,catalog.map(g=>g.id)])for(let i=1;i<list.length;i++)assert.ok(!(owned(list[i-1])&&owned(list[i])),list[i-1]+' and '+list[i]+' adjacent');
  assert.equal(catalog.find(g=>g.id==='beacon-bounties').creator,'r0b0t0s');
- assert.match(home,/19 featured picks\. 49 games to explore\./);
+ assert.match(home,/19 featured picks\. 52 games to explore\./);
+});
+
+test('most played section sits between hero and featured and has sourced monthly snapshot',async()=>{
+ const home=await(await fetchPage('/')).text();
+ const start=home.indexOf('<section id="most-played"'),featured=home.indexOf('<section id="games">');
+ assert.ok(home.indexOf('<section class="hero">')<start&&start<featured);
+ assert.ok(home.includes('We don’t have everything. Just the best.'));
+ const block=home.slice(start,featured);
+ for(const [id,count] of [['papercut-io','13.6M'],['smash-the-dummy','12.7M'],['astroman','10.1M']]){
+  assert.ok(block.includes('href="/games/'+id+'"'));assert.ok(block.includes(count+' plays'));
+  assert.equal((await fetchPage('/games/'+id)).status,200);
+ }
+ assert.ok(block.includes('Astrocade top 3 · Lifetime plays as of 12/2026'));
+ assert.ok(block.includes('https://arcadar.com/'));
+ const submit=await(await fetchPage('/submit')).text();assert.match(submit,/We’re picky\./);assert.match(submit,/gameplay, controls, UI, UX, speed and overall performance/);assert.match(submit,/If your game sucks, don’t bother/);
 });

@@ -2,6 +2,7 @@ import { aboutPage, aboutTitle, aboutDescription, editorialStyles } from './abou
 import { categories, categorySlug, categoryForPath, genresFor, extraCategories } from './categories.mjs';
 import { categoryLinks, categoryUI } from './category-ui.mjs';
 import { additions } from './catalog-additions.mjs';
+import { popularGames } from './popular-games.mjs';
 import { visualTheme } from './visual-theme.mjs';
 import { gamePage, gamePageCss, card } from './game-pages.mjs';
 import assets from './seo-assets.mjs';
@@ -67,5 +68,10 @@ export async function enrich(response,request,store){
  const robots=path==='/submit'?'noindex,follow':'index,follow,max-image-preview:large';
  const metadata='<meta name="description" content="'+esc(description)+'"><meta name="robots" content="'+robots+'"><link rel="canonical" href="'+esc(canonical)+'"><meta property="og:site_name" content="Vibodrome"><meta property="og:type" content="website"><meta property="og:locale" content="en_US"><meta property="og:url" content="'+esc(canonical)+'"><meta property="og:title" content="'+esc(title)+'"><meta property="og:description" content="'+esc(description)+'"><meta property="og:image" content="'+esc(img)+'"><meta property="og:image:alt" content="'+esc(game?game.title+' game artwork':'Vibodrome — vibe-coded games and independent creators')+'"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="'+esc(title)+'"><meta name="twitter:description" content="'+esc(description)+'"><meta name="twitter:image" content="'+esc(img)+'"><link rel="icon" type="image/png" sizes="96x96" href="/favicon.png"><link rel="apple-touch-icon" href="/logo.png"><script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org','@graph':graph}).replace(/</g,'\\u003c')+'</script>';
  if(path==='/about'||game)text=text.replace('</head>',()=>'<style>'+editorialStyles+'</style></head>');
+ if(path==='/'){
+ text=text.replace('<div class="tiny">Browser games · Independent creators · Direct links</div>','<div class="tiny hero-tagline">We don’t have everything. Just the best.</div>');
+ text=popularGames(text,games);
+ }
+ if(path==='/submit')text=text.replace('</head>','<style>.submission-note{font-size:14px;line-height:1.65;margin-top:14px!important;max-width:65ch}</style></head>').replace('Every submission is reviewed before it appears.</p>','Every submission is reviewed before it appears.</p><p class="submission-note"><strong>We’re picky.</strong> We check gameplay, controls, UI, UX, speed and overall performance. Test your game before you send it in. If your game sucks, don’t bother. (We’re only half kidding.)</p>');
  text=categoryUI(text,games,path);text=visualTheme(text,games,path);text=text.replace('</head>',metadata+'</head>');if(path==='/submit')headers.set('X-Robots-Tag','noindex, follow');headers.set('Link','<'+canonical+'>; rel="canonical"');return new Response(text,{status:response.status,headers});
 }
