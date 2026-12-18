@@ -3,6 +3,27 @@ import { catalog } from '../worker/index.js';
 
 export const additions = [
   {
+    "id": "aftershock",
+    "title": "Aftershock",
+    "category": "Action",
+    "genres": [
+      "Adventure",
+      "Physics"
+    ],
+    "url": "https://www.spawn.co/@mattshumer/aftershock",
+    "creator": "Matt Shumer",
+    "description": "Tear down a city in a physics-driven destruction sandbox, explore missions in the DEAD AIR campaign, or enjoy unlimited demolition in Free Time. Free to play in your browser.",
+    "imageUrl": "https://spawnfile.io/dev/spawn-clips/v1/59e98665-b6a5-4cfd-aff9-7622d4ad136e/seo-preview/seo-thumbnail/value.a88b103243ea2b30f0deedf469ac7452dc08602e9296fe7b8403827bb3b8bf20.jpg",
+    "tool": "Savi on Spawn",
+    "recognition": "Vibodrome featured pick · Released December 11, 2026",
+    "editorial": true,
+    "approved": true,
+    "featured": true,
+    "icon": "✳",
+    "color": "#e79c45",
+    "sourceUrl": "https://www.spawn.co/@mattshumer/aftershock"
+  },
+  {
     "id": "sunset-city",
     "title": "Sunset City: The Dark Tower",
     "category": "Adventure",
@@ -165,5 +186,8 @@ export const additions = [
 ];
 
 for (const game of additions) {
-  if (!catalog.some(existing => existing.id === game.id)) catalog.push(game);
+  if (!catalog.some(existing => existing.id === game.id)) {
+    if (game.featured) catalog.unshift(game);
+    else catalog.push(game);
+  }
 }

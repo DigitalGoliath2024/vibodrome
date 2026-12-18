@@ -16,7 +16,7 @@ test('game, studio and editorial directory schema are appropriate',async()=>{
  let nodes=graph(await (await fetchPage('/games/melon-poppers')).text());assert.ok(nodes.some(x=>x['@type']==='VideoGame'&&x.image&&x.author));
  nodes=graph(await (await fetchPage('/developers/flying-vee-studios')).text());assert.ok(nodes.some(x=>x['@type']==='ProfilePage'));
  nodes=graph(await (await fetchPage('/developers/jason')).text());assert.ok(!nodes.some(x=>x['@type']==='ProfilePage'));
- nodes=graph(await (await fetchPage('/')).text());assert.equal(nodes.find(x=>x['@type']==='ItemList').numberOfItems,40);
+ nodes=graph(await (await fetchPage('/')).text());assert.equal(nodes.find(x=>x['@type']==='ItemList').numberOfItems,41);
  nodes=graph(await (await fetchPage('/guides/vibe-coded-games')).text());assert.ok(nodes.some(x=>x['@type']==='Article'&&x.headline&&x.image&&x.author&&x.datePublished));
 });
 test('redirects, crawl controls, private paths and image assets',async()=>{
@@ -28,7 +28,7 @@ test('redirects, crawl controls, private paths and image assets',async()=>{
 });
 test('new editorial games have discoverable pages, artwork, creator credits and original play links',async()=>{
  const { additions }=await import('../netlify/catalog-additions.mjs');
- assert.equal(additions.length,10);
+ assert.equal(additions.length,11);
  const directory=await(await fetchPage('/games')).text();
  const sitemap=await(await fetchPage('/sitemap.xml')).text();
  for(const game of additions){
@@ -42,7 +42,7 @@ test('new editorial games have discoverable pages, artwork, creator credits and 
   const schema=graph(html).find(node=>node['@type']==='VideoGame');
   assert.equal(schema.url,game.url);assert.ok(schema.image&&schema.author);
  }
- const home=await(await fetchPage('/')).text();assert.ok(home.includes('40 games to explore.'));assert.ok(!home.includes('30 games to explore.'));
+ const home=await(await fetchPage('/')).text();assert.ok(home.includes('41 games to explore.'));assert.ok(!home.includes('30 games to explore.'));
 });
 test('categories share multi-genre membership across pages, filters and schema',async()=>{
  const {categories,categorySlug,genresFor}=await import('../netlify/categories.mjs');
@@ -91,4 +91,14 @@ test('About copy links to live discovery pages and game pages link back to the m
   assert.match(section,/<a href="\/">vibe-coded games<\/a>/);assert.ok(section.includes('href="/guides/vibe-coded-games"'));
  }
  const home=await(await fetchPage('/')).text();assert.match(home,/<title>[^<]*Vibe-Coded Games[^<]*AI-Coded Browser Games[^<]*<\/title>/);
+});
+
+test('Aftershock leads featured homepage picks and links to its official game and cover',async()=>{
+ const home=await(await fetchPage('/')).text();
+ assert.match(home,/<a class="spotlight hero-slide" href="\/games\/aftershock"[^>]*aria-hidden="false"/);
+ assert.match(home,/<section id="games">[\s\S]*?<div class="grid">\s*<article[^>]*>\s*<a href="\/games\/aftershock"/);
+ const page=await(await fetchPage('/games/aftershock')).text();
+ assert.ok(page.includes('href="https://www.spawn.co/@mattshumer/aftershock"'));
+ assert.ok(page.includes('https://spawnfile.io/dev/spawn-clips/'));
+ assert.deepEqual(graph(page).find(n=>n['@type']==='VideoGame').genre,['Action','Adventure','Physics']);
 });
